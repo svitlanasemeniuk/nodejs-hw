@@ -1,10 +1,10 @@
-// src/controllers/authController.js
-
 import bcrypt from 'bcrypt';
 import createHttpError from 'http-errors';
 import { User } from '../models/user.js';
 import { Session } from '../models/session.js';
 import { createSession, setSessionCookies } from '../services/auth.js';
+import jwt from 'jsonwebtoken';
+import { sendEmail } from '../utils/sendEmail.js';
 
 export const registerUser = async (req, res) => {
   const { email, password } = req.body;
@@ -24,7 +24,7 @@ export const registerUser = async (req, res) => {
     password: hashedPassword,
   });
 
-  // Створюємо нову сесію та встановлюємо куки (якщо реалізовано автологін при реєстрації)
+  // Створюємо нову сесію та встановлюємо куки
   const newSession = await createSession(newUser._id);
   setSessionCookies(res, newSession);
 
@@ -57,8 +57,6 @@ export const loginUser = async (req, res) => {
   res.status(200).json(user);
 };
 
-// logout
-
 export const logoutUser = async (req, res) => {
   const { sessionId } = req.cookies;
 
@@ -72,8 +70,6 @@ export const logoutUser = async (req, res) => {
 
   res.status(204).send();
 };
-
-// Контролер refreshUserSession
 
 export const refreshUserSession = async (req, res) => {
   const { sessionId, refreshToken } = req.cookies;
@@ -115,5 +111,43 @@ export const refreshUserSession = async (req, res) => {
 
   res.status(200).json({
     message: 'Session refreshed',
+  });
+};
+
+export const requestResetEmail = async (req, res) => {
+  const { email } = req.body;
+
+  const user = await User.findOne({ email });
+
+  // 1. Якщо користувача з таким email немає — видаємо помилку 404
+  if (!user) {
+    throw createHttpError(404, 'User not found');
+  }
+
+  // 2. Користувач є — генеруємо короткоживучий JWT-токен
+  const resetToken = jwt.sign(
+    { sub: user._id, email },
+    process.env.JWT_SECRET,
+    { expiresIn: '15m' },
+  );
+
+  // 3. Відправляємо лист із посиланням, яке містить токен
+  try {
+    await sendEmail({
+      from: process.env.SMTP_FROM,
+      to: email,
+      subject: 'Reset your password',
+      html: `<p>Click <a href="${resetToken}">here</a> to reset your password!</p>`,
+    });
+  } catch {
+    throw createHttpError(
+      500,
+      'Failed to send the email, please try again later.',
+    );
+  }
+
+  // 4. Відправляємо успішну відповідь клієнту
+  res.status(200).json({
+    message: 'If this email exists, a reset link has been sent',
   });
 };
