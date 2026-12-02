@@ -20,3 +20,9 @@ export const requestResetEmailSchema = {
     email: Joi.string().email().required(),
   }),
 };
+export const resetPasswordSchema = {
+  [Segments.BODY]: Joi.object({
+    token: Joi.string().required(),
+    password: Joi.string().min(8).required(),
+  }),
+};

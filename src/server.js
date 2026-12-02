@@ -21,8 +21,9 @@ app.use(cors());
 app.use(express.json());
 
 // 2. Підключаємо маршрути нотаток
+
+app.use('/auth', authRouter);
 app.use(notesRouter);
-app.use(authRouter);
 
 // 3. Обробка помилок 404 та 500 (завжди після маршрутів!)
 app.use(notFoundHandler);
