@@ -1,5 +1,3 @@
-// src/utils/sendEmail.js
-
 import nodemailer from 'nodemailer';
 
 const transporter = nodemailer.createTransport({
@@ -12,5 +10,6 @@ const transporter = nodemailer.createTransport({
 });
 
 export const sendEmail = async (options) => {
-  return await transporter.sendEmail(options);
+  // Викликаємо правильний метод sendMail у самого транспортера
+  return await transporter.sendMail(options);
 };
