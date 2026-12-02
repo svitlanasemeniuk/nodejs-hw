@@ -15,20 +15,20 @@ import {
   resetPasswordSchema,
 } from '../validations/authValidation.js';
 
-const router = Router();
+const routes = Router();
 
 // Повертаємо /auth на місце для кожного маршруту!
-router.post('/register', celebrate(registerUserSchema), registerUser);
-router.post('/login', celebrate(loginUserSchema), loginUser);
-router.post('/logout', logoutUser);
-router.post('/refresh', refreshUserSession);
+routes.post('/register', celebrate(registerUserSchema), registerUser);
+routes.post('/login', celebrate(loginUserSchema), loginUser);
+routes.post('/logout', logoutUser);
+routes.post('/refresh', refreshUserSession);
 
-router.post(
+routes.post(
   '/request-reset-email',
   celebrate(requestResetEmailSchema),
   requestResetEmail,
 );
 
-router.post('/reset-password', celebrate(resetPasswordSchema), resetPassword);
+routes.post('/reset-password', celebrate(resetPasswordSchema), resetPassword);
 
-export default router;
+export default routes;

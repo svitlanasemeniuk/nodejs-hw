@@ -15,13 +15,13 @@ import {
 } from '../validations/notesValidation.js';
 import { authenticate } from '../middleware/authenticate.js';
 
-const router = Router();
-router.use(authenticate); // Додаємо middleware для аутентифікації до всіх маршрутів /notes
+const routes = Router();
+routes.use(authenticate); // Додаємо middleware для аутентифікації до всіх маршрутів /notes
 // Застосовуємо celebrate як middleware для кожного маршруту[cite: 12]
-router.get('/', celebrate(getAllNotesSchema), getAllNotes);
-router.get('/:noteId', celebrate(noteIdSchema), getNoteById);
-router.post('/', celebrate(createNoteSchema), createNote);
-router.delete('/:noteId', celebrate(noteIdSchema), deleteNote);
-router.patch('/:noteId', celebrate(updateNoteSchema), updateNote);
+routes.get('/', celebrate(getAllNotesSchema), getAllNotes);
+routes.get('/:noteId', celebrate(noteIdSchema), getNoteById);
+routes.post('/', celebrate(createNoteSchema), createNote);
+routes.delete('/:noteId', celebrate(noteIdSchema), deleteNote);
+routes.patch('/:noteId', celebrate(updateNoteSchema), updateNote);
 
-export default router;
+export default routes;
