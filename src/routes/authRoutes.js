@@ -18,17 +18,21 @@ import {
 const routes = Router();
 
 // Повертаємо /auth на місце для кожного маршруту!
-routes.post('/register', celebrate(registerUserSchema), registerUser);
-routes.post('/login', celebrate(loginUserSchema), loginUser);
-routes.post('/logout', logoutUser);
-routes.post('/refresh', refreshUserSession);
+routes.post('/auth/register', celebrate(registerUserSchema), registerUser);
+routes.post('/auth/login', celebrate(loginUserSchema), loginUser);
+routes.post('/auth/logout', logoutUser);
+routes.post('/auth/refresh', refreshUserSession);
 
 routes.post(
-  '/request-reset-email',
+  '/auth/request-reset-email',
   celebrate(requestResetEmailSchema),
   requestResetEmail,
 );
 
-routes.post('/reset-password', celebrate(resetPasswordSchema), resetPassword);
+routes.post(
+  '/auth/reset-password',
+  celebrate(resetPasswordSchema),
+  resetPassword,
+);
 
 export default routes;

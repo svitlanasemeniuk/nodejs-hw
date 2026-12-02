@@ -15,11 +15,15 @@ export const updateUserAvatar = async (req, res) => {
     req.user._id.toString(),
   );
 
-  // 3. Cloudinary повертає нам безпечне посилання на картинку (secure_url)
+  // 3. Cloudinary повертає нам безпечне посилання на зображення (secure_url)
   const avatarUrl = uploadResult.secure_url;
 
   // 4. Оновлюємо поле avatar у користувача в базі даних
-  await User.findByIdAndUpdate(req.user._id, { avatar: avatarUrl });
+  await User.findByIdAndUpdate(
+    req.user._id,
+    { avatar: avatarUrl },
+    { returnDocument: 'after' },
+  );
 
   // 5. Повертаємо клієнту успішну відповідь з посиланням
   res.status(200).json({ url: avatarUrl });
